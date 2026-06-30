@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VitalTrack — Health Management</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <link
+    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+    rel="stylesheet"
+    integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH"
+    crossorigin="anonymous"
+  >
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <div class="app-shell">
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand">
+        <span class="brand-mark">VT</span>
+        <div>
+          <p class="brand-name mb-0">VitalTrack</p>
+          <p class="brand-tagline mb-0">Health Management</p>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="Main navigation">
+        <button type="button" class="nav-item active" data-page="dashboard">
+          <i class="bi bi-grid-1x2"></i> Dashboard
+        </button>
+        <button type="button" class="nav-item" data-page="vitals">
+          <i class="bi bi-activity"></i> Blood Pressure
+        </button>
+        <button type="button" class="nav-item" data-page="bmi">
+          <i class="bi bi-calculator"></i> BMI
+        </button>
+        <button type="button" class="nav-item" data-page="hydration">
+          <i class="bi bi-droplet"></i> Hydration
+        </button>
+        <button type="button" class="nav-item" data-page="medications">
+          <i class="bi bi-capsule"></i> Medications
+        </button>
+        <button type="button" class="nav-item" data-page="journal">
+          <i class="bi bi-journal-text"></i> Journal
+        </button>
+        <button type="button" class="nav-item" data-page="devices">
+          <i class="bi bi-smartwatch"></i> Devices
+        </button>
+        <button type="button" class="nav-item" data-page="settings">
+          <i class="bi bi-gear"></i> Settings
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <p class="mb-0">Local storage only</p>
+        <p class="mb-0 text-secondary">No cloud · No account</p>
+      </div>
+    </aside>
+
+    <!-- Mobile sidebar toggle -->
+    <button type="button" class="sidebar-toggle btn d-lg-none" id="sidebar-toggle" aria-label="Open menu">
+      <i class="bi bi-list"></i>
+    </button>
+    <div class="sidebar-backdrop d-lg-none" id="sidebar-backdrop"></div>
+
+    <!-- Main content -->
+    <div class="main-wrapper">
+
+      <header class="topbar">
+        <div>
+          <p class="topbar-label mb-1">Patient overview</p>
+          <h1 class="topbar-title mb-0" id="welcome-title">Welcome</h1>
+        </div>
+        <div class="topbar-meta text-end">
+          <p class="mb-0 fw-semibold" id="today-date">—</p>
+          <p class="mb-0 text-secondary small" id="today-time">—</p>
+        </div>
+      </header>
+
+      <main class="content-area">
+
+        <!-- DASHBOARD -->
+        <section class="page-panel active" id="page-dashboard" data-page="dashboard">
+          <div class="row g-3 mb-4">
+            <div class="col-sm-6 col-xl-3">
+              <div class="metric-card">
+                <p class="metric-label">Heart rate</p>
+                <p class="metric-value" id="stat-heart-rate">—</p>
+                <p class="metric-unit">bpm</p>
+              </div>
+            </div>
+            <div class="col-sm-6 col-xl-3">
+              <div class="metric-card">
+                <p class="metric-label">Steps today</p>
+                <p class="metric-value" id="stat-steps">—</p>
+                <p class="metric-unit">of 8,000 goal</p>
+              </div>
+            </div>
+            <div class="col-sm-6 col-xl-3">
+              <div class="metric-card">
+                <p class="metric-label">Sleep last night</p>
+                <p class="metric-value" id="stat-sleep">—</p>
+                <p class="metric-unit">hours</p>
+              </div>
+            </div>
+            <div class="col-sm-6 col-xl-3">
+              <div class="metric-card">
+                <p class="metric-label">Hydration today</p>
+                <p class="metric-value" id="stat-water">0%</p>
+                <p class="metric-unit" id="stat-water-detail">0 ml logged</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="row g-4">
+            <div class="col-lg-8">
+              <div class="panel-card h-100">
+                <div class="panel-header">
+                  <h2 class="panel-title">7-day hydration</h2>
+                </div>
+                <div class="panel-body">
+                  <div class="week-chart" id="week-chart" aria-label="Weekly hydration chart"></div>
+                </div>
+              </div>
+            </div>
+            <div class="col-lg-4">
+              <div class="panel-card h-100">
+                <div class="panel-header">
+                  <h2 class="panel-title">Today's checklist</h2>
+                </div>
+                <div class="panel-body">
+                  <ul class="checklist" id="dashboard-checklist">
+                    <li class="text-secondary small">Add medications to see your checklist.</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+            <div class="col-12">
+              <div class="panel-card">
+                <div class="panel-header">
+                  <h2 class="panel-title">Recent records</h2>
+                </div>
+                <div class="panel-body p-0">
+                  <div class="table-responsive">
+                    <table class="table table-hover data-table mb-0">
+                      <thead>
+                        <tr>
+                          <th>Type</th>
+                          <th>Reading</th>
+                          <th>Status</th>
+                          <th>Date</th>
+                        </tr>
+                      </thead>
+                      <tbody id="recent-records">
+                        <tr><td colspan="4" class="text-secondary">No records yet.</td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- BLOOD PRESSURE -->
+        <section class="page-panel" id="page-vitals" data-page="vitals">
+          <div class="row g-4">
+            <div class="col-lg-5">
+              <div class="panel-card">
+                <div class="panel-header">
+                  <h2 class="panel-title">Log blood pressure</h2>
+                  <p class="panel-subtitle">Record systolic and diastolic readings in mmHg.</p>
+                </div>
+                <div class="panel-body">
+                  <form id="bp-form">
+                    <div class="row g-3">
+                      <div class="col-6">
+                        <label for="bp-systolic" class="form-label">Systolic</label>
+                        <input type="number" class="form-control" id="bp-systolic" min="70" max="250" required placeholder="120">
+                      </div>
+                      <div class="col-6">
+                        <label for="bp-diastolic" class="form-label">Diastolic</label>
+                        <input type="number" class="form-control" id="bp-diastolic" min="40" max="150" required placeholder="80">
+                      </div>
+                      <div class="col-12">
+                        <label for="bp-pulse" class="form-label">Pulse (optional)</label>
+                        <input type="number" class="form-control" id="bp-pulse" min="40" max="200" placeholder="72">
+                      </div>
+                    </div>
+                    <button type="submit" class="btn btn-accent w-100 mt-3">Save reading</button>
+                  </form>
+                  <div id="bp-result" class="result-box d-none mt-3">
+                    <p class="mb-1 text-secondary small">Classification</p>
+                    <p class="fw-semibold mb-0" id="bp-classification">—</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="col-lg-7">
+              <div class="panel-card h-100">
+                <div class="panel-header d-flex justify-content-between align-items-center">
+                  <h2 class="panel-title mb-0">Reading history</h2>
+                  <button type="button" class="btn btn-sm btn-outline-danger" id="bp-clear">Clear all</button>
+                </div>
+                <div class="panel-body p-0">
+                  <div class="table-responsive">
+                    <table class="table data-table mb-0">
+                      <thead>
+                        <tr>
+                          <th>Reading</th>
+                          <th>Pulse</th>
+                          <th>Status</th>
+                          <th>Time</th>
+                        </tr>
+                      </thead>
+                      <tbody id="bp-history">
+                        <tr><td colspan="4" class="text-secondary">No readings logged.</td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- BMI -->
+        <section class="page-panel" id="page-bmi" data-page="bmi">
+          <div class="row g-4">
+            <div class="col-lg-5">
+              <div class="panel-card">
+                <div class="panel-header d-flex justify-content-between align-items-start">
+                  <div>
+                    <h2 class="panel-title">BMI calculator</h2>
+                    <p class="panel-subtitle">Body Mass Index based on height and weight.</p>
+                  </div>
+                  <div class="btn-group btn-group-sm unit-toggle" role="group">
+                    <input type="radio" class="btn-check" name="bmi-units" id="bmi-metric" checked>
+                    <label class="btn btn-outline-secondary" for="bmi-metric">Metric</label>
+                    <input type="radio" class="btn-check" name="bmi-units" id="bmi-imperial">
+                    <label class="btn btn-outline-secondary" for="bmi-imperial">Imperial</label>
+                  </div>
+                </div>
+                <div class="panel-body">
+                  <form id="bmi-form">
+                    <div class="row g-3">
+                      <div class="col-6">
+                        <label for="bmi-height" class="form-label" id="bmi-height-label">Height (cm)</label>
+                        <input type="number" class="form-control" id="bmi-height" min="50" max="250" step="0.1" required placeholder="170">
+                      </div>
+                      <div class="col-6">
+                        <label for="bmi-weight" class="form-label" id="bmi-weight-label">Weight (kg)</label>
+                        <input type="number" class="form-control" id="bmi-weight" min="20" max="660" step="0.1" required placeholder="70">
+                      </div>
+                    </div>
+                    <button type="submit" class="btn btn-accent w-100 mt-3">Calculate &amp; save</button>
+                  </form>
+                  <div id="bmi-result" class="result-box d-none mt-3">
+                    <div class="d-flex justify-content-between align-items-center">
+                      <div>
+                        <p class="mb-1 text-secondary small">Your BMI</p>
+                        <p class="display-6 fw-bold mb-0" id="bmi-value">—</p>
+                      </div>
+                      <span id="bmi-category" class="status-badge">—</span>
+                    </div>
+                    <div class="bmi-scale mt-3" aria-hidden="true">
+                      <div class="bmi-scale-bar"></div>
+                      <div class="bmi-scale-marker" id="bmi-marker"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="col-lg-7">
+              <div class="panel-card h-100">
+                <div class="panel-header d-flex justify-content-between align-items-center">
+                  <h2 class="panel-title mb-0">BMI history</h2>
+                  <button type="button" class="btn btn-sm btn-outline-danger" id="bmi-clear-history">Clear all</button>
+                </div>
+                <div class="panel-body p-0">
+                  <div class="table-responsive">
+                    <table class="table data-table mb-0">
+                      <thead>
+                        <tr>
+                          <th>BMI</th>
+                          <th>Measurements</th>
+                          <th>Category</th>
+                          <th>Date</th>
+                        </tr>
+                      </thead>
+                      <tbody id="bmi-history">
+                        <tr><td colspan="4" class="text-secondary">No entries yet.</td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- HYDRATION -->
+        <section class="page-panel" id="page-hydration" data-page="hydration">
+          <div class="row g-4">
+            <div class="col-lg-5">
+              <div class="panel-card">
+                <div class="panel-header">
+                  <h2 class="panel-title">Daily water intake</h2>
+                  <p class="panel-subtitle">Track hydration against your personal goal.</p>
+                </div>
+                <div class="panel-body">
+                  <div class="d-flex justify-content-between align-items-end mb-2">
+                    <div>
+                      <p class="text-secondary small mb-0">Progress</p>
+                      <p class="h3 fw-bold mb-0"><span id="water-total">0</span> <span class="fs-6 fw-normal text-secondary">/ <span id="water-goal">2000</span> ml</span></p>
+                    </div>
+                    <span id="water-percent" class="status-badge status-neutral">0%</span>
+                  </div>
+                  <div class="progress water-progress mb-4">
+                    <div id="water-progress-bar" class="progress-bar" role="progressbar" style="width: 0%;"></div>
+                  </div>
+                  <div class="row g-2 mb-3">
+                    <div class="col-4"><button type="button" class="btn btn-outline-accent w-100 water-add-btn" data-ml="250">250 ml</button></div>
+                    <div class="col-4"><button type="button" class="btn btn-outline-accent w-100 water-add-btn" data-ml="500">500 ml</button></div>
+                    <div class="col-4"><button type="button" class="btn btn-outline-accent w-100 water-add-btn" data-ml="750">750 ml</button></div>
+                  </div>
+                  <div class="input-group mb-3">
+                    <input type="number" class="form-control" id="water-custom" min="50" max="2000" step="50" placeholder="Custom amount (ml)">
+                    <button type="button" class="btn btn-accent" id="water-custom-add">Add</button>
+                  </div>
+                  <div class="d-flex justify-content-between align-items-center">
+                    <p class="mb-0 text-secondary small">Streak: <strong id="water-streak">0</strong> days meeting goal</p>
+                    <button type="button" class="btn btn-sm btn-link text-danger p-0" id="water-reset-day">Reset today</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="col-lg-7">
+              <div class="panel-card h-100">
+                <div class="panel-header">
+                  <h2 class="panel-title">Today's log</h2>
+                </div>
+                <div class="panel-body p-0">
+                  <div class="table-responsive">
+                    <table class="table data-table mb-0">
+                      <thead>
+                        <tr>
+                          <th>Amount</th>
+                          <th>Time</th>
+                          <th>Running total</th>
+                        </tr>
+                      </thead>
+                      <tbody id="water-log">
+                        <tr><td colspan="3" class="text-secondary">No water logged yet.</td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- MEDICATIONS -->
+        <section class="page-panel" id="page-medications" data-page="medications">
+          <div class="row g-4">
+            <div class="col-lg-4">
+              <div class="panel-card">
+                <div class="panel-header">
+                  <h2 class="panel-title">Add medication</h2>
+                </div>
+                <div class="panel-body">
+                  <form id="med-form">
+                    <div class="mb-3">
+                      <label for="med-name" class="form-label">Name</label>
+                      <input type="text" class="form-control" id="med-name" required placeholder="e.g. Vitamin D">
+                    </div>
+                    <div class="mb-3">
+                      <label for="med-dose" class="form-label">Dosage</label>
+                      <input type="text" class="form-control" id="med-dose" required placeholder="e.g. 1000 IU">
+                    </div>
+                    <div class="mb-3">
+                      <label for="med-time" class="form-label">Scheduled time</label>
+                      <input type="time" class="form-control" id="med-time" required>
+                    </div>
+                    <button type="submit" class="btn btn-accent w-100">Add to schedule</button>
+                  </form>
+                </div>
+              </div>
+            </div>
+            <div class="col-lg-8">
+              <div class="panel-card h-100">
+                <div class="panel-header d-flex justify-content-between align-items-center">
+                  <div>
+                    <h2 class="panel-title mb-0">Daily schedule</h2>
+                    <p class="panel-subtitle mb-0">Mark doses as taken. Resets each day.</p>
+                  </div>
+                  <button type="button" class="btn btn-sm btn-outline-danger" id="med-clear">Remove all</button>
+                </div>
+                <div class="panel-body" id="med-list">
+                  <p class="text-secondary mb-0">No medications scheduled.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- JOURNAL -->
+        <section class="page-panel" id="page-journal" data-page="journal">
+          <div class="row g-4">
+            <div class="col-lg-5">
+              <div class="panel-card">
+                <div class="panel-header">
+                  <h2 class="panel-title">Health journal</h2>
+                  <p class="panel-subtitle">Notes on symptoms, mood, or daily wellness.</p>
+                </div>
+                <div class="panel-body">
+                  <form id="journal-form">
+                    <div class="mb-3">
+                      <label for="journal-mood" class="form-label">Wellness rating</label>
+                      <select class="form-select" id="journal-mood" required>
+                        <option value="">Select…</option>
+                        <option value="Excellent">Excellent</option>
+                        <option value="Good">Good</option>
+                        <option value="Fair">Fair</option>
+                        <option value="Poor">Poor</option>
+                      </select>
+                    </div>
+                    <div class="mb-3">
+                      <label for="journal-note" class="form-label">Notes</label>
+                      <textarea class="form-control" id="journal-note" rows="5" required placeholder="How are you feeling today? Any symptoms or observations?"></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-accent w-100">Save entry</button>
+                  </form>
+                </div>
+              </div>
+            </div>
+            <div class="col-lg-7">
+              <div class="panel-card h-100">
+                <div class="panel-header d-flex justify-content-between align-items-center">
+                  <h2 class="panel-title mb-0">Past entries</h2>
+                  <button type="button" class="btn btn-sm btn-outline-danger" id="journal-clear">Clear all</button>
+                </div>
+                <div class="panel-body" id="journal-list">
+                  <p class="text-secondary mb-0">No journal entries yet.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- DEVICES -->
+        <section class="page-panel" id="page-devices" data-page="devices">
+          <div class="panel-card">
+            <div class="panel-header">
+              <h2 class="panel-title">Connected devices</h2>
+              <p class="panel-subtitle">Sync wearable data for heart rate, steps, and sleep.</p>
+            </div>
+            <div class="panel-body">
+              <div class="device-card">
+                <div class="device-info">
+                  <div class="device-icon"><i class="bi bi-smartwatch"></i></div>
+                  <div>
+                    <p class="fw-semibold mb-1">Wearable device</p>
+                    <div class="d-flex align-items-center gap-2">
+                      <span id="watch-status-dot" class="watch-status-dot disconnected"></span>
+                      <span id="watch-status-text" class="text-secondary small">Not connected</span>
+                    </div>
+                    <p class="text-secondary small mb-0 mt-1" id="watch-last-sync">No sync recorded</p>
+                  </div>
+                </div>
+                <div class="device-actions">
+                  <button type="button" class="btn btn-accent" id="watch-connect-btn">Connect device</button>
+                  <button type="button" class="btn btn-outline-secondary d-none" id="watch-disconnect-btn">Disconnect</button>
+                </div>
+              </div>
+
+              <div class="row g-3 mt-2">
+                <div class="col-md-4">
+                  <div class="reading-tile">
+                    <p class="text-secondary small mb-1">Heart rate</p>
+                    <p class="h3 fw-bold mb-0"><span id="watch-heart-rate">—</span> <span class="fs-6 fw-normal">bpm</span></p>
+                  </div>
+                </div>
+                <div class="col-md-4">
+                  <div class="reading-tile">
+                    <p class="text-secondary small mb-1">Steps</p>
+                    <p class="h3 fw-bold mb-0" id="watch-steps">—</p>
+                  </div>
+                </div>
+                <div class="col-md-4">
+                  <div class="reading-tile">
+                    <p class="text-secondary small mb-1">Sleep</p>
+                    <p class="h3 fw-bold mb-0"><span id="watch-sleep">—</span> <span class="fs-6 fw-normal">hrs</span></p>
+                  </div>
+                </div>
+              </div>
+
+              <p class="text-secondary small mt-3 mb-0">
+                Demo integration: simulates a device API for presentation purposes. Data updates every few seconds while connected.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <!-- SETTINGS -->
+        <section class="page-panel" id="page-settings" data-page="settings">
+          <div class="row g-4">
+            <div class="col-lg-6">
+              <div class="panel-card">
+                <div class="panel-header">
+                  <h2 class="panel-title">Profile</h2>
+                </div>
+                <div class="panel-body">
+                  <form id="profile-form">
+                    <div class="mb-3">
+                      <label for="profile-name" class="form-label">Display name</label>
+                      <input type="text" class="form-control" id="profile-name" placeholder="Your name">
+                    </div>
+                    <div class="row g-3">
+                      <div class="col-6">
+                        <label for="profile-age" class="form-label">Age</label>
+                        <input type="number" class="form-control" id="profile-age" min="1" max="120" placeholder="25">
+                      </div>
+                      <div class="col-6">
+                        <label for="profile-water-goal" class="form-label">Daily water goal (ml)</label>
+                        <input type="number" class="form-control" id="profile-water-goal" min="500" max="5000" step="100" value="2000">
+                      </div>
+                    </div>
+                    <button type="submit" class="btn btn-accent w-100 mt-3">Save profile</button>
+                  </form>
+                </div>
+              </div>
+            </div>
+            <div class="col-lg-6">
+              <div class="panel-card">
+                <div class="panel-header">
+                  <h2 class="panel-title">Data management</h2>
+                  <p class="panel-subtitle">Export, import, or reset all stored records.</p>
+                </div>
+                <div class="panel-body d-grid gap-2">
+                  <button type="button" class="btn btn-outline-accent" id="export-data">
+                    <i class="bi bi-download me-1"></i> Export data (JSON)
+                  </button>
+                  <label class="btn btn-outline-accent mb-0">
+                    <i class="bi bi-upload me-1"></i> Import data
+                    <input type="file" id="import-data" accept=".json" hidden>
+                  </label>
+                  <button type="button" class="btn btn-outline-danger" id="reset-all-data">
+                    <i class="bi bi-trash me-1"></i> Reset all data
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </main>
+
+      <footer class="app-footer">
+        <p class="mb-0">VitalTrack · Health Management System · Frontend demo · Data stored locally in this browser</p>
+      </footer>
+    </div>
+  </div>
+
+  <div id="toast-container" class="toast-container position-fixed bottom-0 end-0 p-3"></div>
+
+  <script
+    src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+    integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
+    crossorigin="anonymous"
+  ></script>
+  <script src="app.js"></script>
+</body>
+</html>
